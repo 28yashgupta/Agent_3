@@ -1,0 +1,15 @@
+langgraph
+langchain
+langchain-google-genai
+langchain-community
+tavily-python
+python-dotenv
+google-generativeai
+bs4
+browserbase
+pandas
+openpyxl
+fastapi
+uvicorn
+jinja2
+python-multipart

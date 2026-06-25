@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Course Recommendation Agent — Deloitte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root[data-theme="light"] {
+    --bg: #f2f2f0; --surface: #ffffff; --surface-raised: #fafaf8;
+    --border: #e3e3de; --border-subtle: #ebebea;
+    --text-primary: #111110; --text-secondary: #5a5a56; --text-muted: #9a9a94;
+    --green: #86bc25; --green-dark: #6a9a1a; --green-dim: #edf4d8;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.04);
+    --header-bg: #ffffff; --code-bg: #f6f6f4;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f0f0e; --surface: #1a1a19; --surface-raised: #222220;
+    --border: #2e2e2c; --border-subtle: #252523;
+    --text-primary: #ededeb; --text-secondary: #a0a09a; --text-muted: #606059;
+    --green: #86bc25; --green-dark: #a0d430; --green-dim: #1e2e0a;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.3); --shadow-md: 0 4px 12px rgba(0,0,0,.4);
+    --header-bg: #141413; --code-bg: #111110;
+  }
+  .upload-grid{
+  display:flex;
+  gap:1.5rem;
+  width:100%;
+  margin-bottom:1.25rem;
+}
+
+.upload-column{
+  flex:1;
+}
+
+.upload-column .dropzone{
+  min-height:300px;
+}
+
+@media(max-width:900px){
+  .upload-grid{
+    flex-direction:column;
+  }
+}
+
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text-primary);
+    min-height:100vh;font-size:14px;line-height:1.6;transition:background .25s,color .25s;}
+
+  /* HEADER */
+  .header{position:sticky;top:0;z-index:50;background:var(--header-bg);border-bottom:1px solid var(--border);
+    box-shadow:var(--shadow-sm);height:58px;display:flex;align-items:center;
+    padding:0 2rem;gap:1.5rem;transition:background .25s,border-color .25s;}
+  .header-wordmark{font-size:1.35rem;font-weight:700;letter-spacing:-.5px;color:var(--text-primary);}
+  .header-wordmark .dot{color:var(--green);font-size:1.6rem;vertical-align:-.05em;}
+  .header-divider{width:1px;height:20px;background:var(--border);margin:0 .5rem;}
+  .header-subtitle{font-size:.8rem;font-weight:500;color:var(--text-muted);letter-spacing:.02em;text-transform:uppercase;}
+  .header-right{margin-left:auto;}
+  .pill-toggle{display:flex;align-items:center;gap:6px;background:var(--surface-raised);
+    border:1px solid var(--border);border-radius:20px;padding:5px 14px 5px 10px;
+    cursor:pointer;font-size:.8rem;font-weight:500;color:var(--text-secondary);
+    transition:border-color .2s,color .2s,background .25s;font-family:inherit;}
+  .pill-toggle:hover{border-color:var(--green);color:var(--green);}
+
+  /* LAYOUT */
+  .main{
+    width:100%;
+    max-width:none;
+    padding:2.5rem 3rem 4rem;
+}
+
+  /* TABS */
+  .tab-bar{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:1.75rem;}
+  .tab-item{background:none;border:none;border-bottom:2px solid transparent;
+    padding:10px 22px;font-family:inherit;font-size:.875rem;font-weight:500;
+    color:var(--text-muted);cursor:pointer;margin-bottom:-1px;
+    transition:color .15s,border-color .15s;display:flex;align-items:center;gap:6px;}
+  .tab-item:hover{color:var(--text-primary);}
+  .tab-item.active{color:var(--green);border-bottom-color:var(--green);}
+  .tab-pane{display:none;}
+  .tab-pane.active{display:block;}
+  .common-context-card textarea:focus{
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(134,188,37,0.15);
+}
+
+  /* CARD */
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:2.5rem;
+    width:100%;
+}
+  .card-heading{display:flex;align-items:center;gap:8px;font-size:1rem;font-weight:600;
+    letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:1.5rem;}
+  .card-heading::before{content:'';width:3px;height:14px;background:var(--green);
+    border-radius:2px;flex-shrink:0;}
+
+  /* NOTICE */
+  .notice{background:var(--green-dim);border-left:3px solid var(--green);
+    border-radius:0 6px 6px 0;padding:1.2 rem;font-size:1rem;
+    color:var(--text-secondary);margin-bottom:1.5rem;line-height:1.7;}
+  .notice strong{color:var(--text-primary);}
+  code{font-family:'DM Mono',monospace;font-size:.78rem;background:var(--code-bg);
+    border:1px solid var(--border);padding:1px 6px;border-radius:3px;color:var(--text-primary);}
+
+  /* DROPZONE */
+  .dropzone{border:1.5px dashed var(--border);border-radius:8px;padding:5rem 2rem;
+    min-height:300px;
+    text-align:center;cursor:pointer;transition:border-color .2s,background .2s;
+    margin-bottom:1.25rem;background:var(--surface-raised);}
+  .dropzone:hover,.dropzone.drag-active{border-color:var(--green);background:var(--green-dim);}
+  .dropzone-icon{font-size:4rem;margin-bottom:.75rem;}
+  .dropzone-label{font-size:1.2rem;color:var(--text-secondary);}
+  .dropzone-label strong{color:var(--green);font-weight:600;}
+  #fileInput{display:none;}
+  .selected-file{display:none;align-items:center;gap:8px;background:var(--green-dim);
+    border:1px solid var(--green);border-radius:6px;padding:.6rem .9rem;
+    font-size:.825rem;color:var(--text-primary);margin-bottom:1.25rem;font-weight:500;}
+  .selected-file.show{display:flex;}
+
+  /* BUTTONS */
+  .btn{font-family:inherit;font-size:1rem;font-weight:600;border:none;border-radius:6px;
+    padding:14px 30px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;
+    transition:background .15s,transform .1s,box-shadow .15s;line-height:1;text-decoration:none;}
+  .btn:active{transform:translateY(1px);}
+  .btn-green{background:var(--green);color:#fff;}
+  .btn-green:hover{background:var(--green-dark);box-shadow:var(--shadow-md);}
+  .btn-green:disabled{background:var(--border);color:var(--text-muted);cursor:not-allowed;transform:none;box-shadow:none;}
+  .btn-download{background:#16a34a;color:#fff;}
+  .btn-download:hover{background:#15803d;box-shadow:var(--shadow-md);}
+  .btn-danger-ghost{background:transparent;border:1px solid var(--border);color:#dc2626;
+    font-size:.8rem;padding:7px 14px;}
+  .btn-danger-ghost:hover{border-color:#dc2626;background:#fff0f0;}
+  .view-btn{font-family:inherit;font-size:.75rem;font-weight:500;background:var(--surface);
+    border:1px solid var(--border);border-radius:4px;padding:4px 10px;
+    cursor:pointer;color:var(--text-secondary);transition:border-color .15s,color .15s;
+    text-decoration:none;display:inline-block;}
+  .view-btn:hover{border-color:var(--green);color:var(--green);}
+
+  /* LOADER */
+  .loader-row{display:none;align-items:center;gap:10px;color:var(--text-secondary);
+    font-size:.875rem;margin-top:.875rem;}
+  .loader-row.show{display:flex;}
+  .spin{width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--green);
+    border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* STATUS */
+  .status-box{display:none;align-items:center;gap:10px;border-radius:6px;
+    padding:.75rem 1rem;font-size:.875rem;font-weight:500;margin-top:.875rem;}
+  .status-box.show{display:flex;}
+  .status-box.success{background:var(--green-dim);color:var(--green-dark);border:1px solid #c3e080;}
+  .status-box.error{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;}
+
+  /* DOWNLOAD SECTION */
+  .download-section{display:none;margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--border-subtle);}
+  .download-section.show{display:block;}
+  .download-label{font-size:.75rem;font-weight:600;text-transform:uppercase;
+    letter-spacing:.06em;color:var(--text-muted);margin-bottom:.75rem;}
+
+  /* HISTORY */
+  .history-bar{display:flex;align-items:center;justify-content:space-between;
+    gap:1rem;margin-bottom:1.25rem;flex-wrap:wrap;}
+  .search-box{position:relative;flex:1;min-width:220px;max-width:360px;}
+  .search-box input{width:100%;padding:7px 12px 7px 32px;border:1px solid var(--border);
+    border-radius:6px;background:var(--surface-raised);color:var(--text-primary);
+    font-family:inherit;font-size:.825rem;outline:none;
+    transition:border-color .15s,background .25s;}
+  .search-box input:focus{border-color:var(--green);}
+  .search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);
+    color:var(--text-muted);font-size:.85rem;pointer-events:none;}
+  .tbl-wrap{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:.825rem;}
+  thead th{background:var(--surface-raised);color:var(--text-muted);font-weight:600;
+    font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;
+    padding:9px 12px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;}
+  tbody tr{border-bottom:1px solid var(--border-subtle);transition:background .1s;}
+  tbody tr:last-child{border-bottom:none;}
+  tbody tr:hover{background:var(--surface-raised);}
+  tbody td{padding:10px 12px;vertical-align:middle;color:var(--text-primary);}
+  .badge{font-size:.7rem;font-weight:600;padding:2px 8px;border-radius:10px;letter-spacing:.02em;}
+  .badge-ok{background:var(--green-dim);color:var(--green-dark);}
+  .badge-err{background:#fee2e2;color:#991b1b;}
+  .empty{text-align:center;padding:3.5rem 1rem;color:var(--text-muted);}
+  .empty-icon{font-size:2.5rem;margin-bottom:.75rem;}
+  .empty p{font-size:.875rem;}
+
+  @media(max-width:620px){
+    .header{padding:0 1rem;}
+    .main{padding:1.5rem 1rem 3rem;}
+    .header-subtitle{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-brand">
+    <span class="header-wordmark">Deloitte<span class="dot">.</span></span>
+  </div>
+  <div class="header-divider"></div>
+  <span class="header-subtitle">Course Recommendation Agent</span>
+  <div class="header-right">
+    <button class="pill-toggle" id="themeBtn" onclick="toggleTheme()">
+      <span class="icon">🌙</span> Dark
+    </button>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- TABS -->
+  <nav class="tab-bar">
+    <button class="tab-item active" onclick="showTab('upload', this)">📤 Upload &amp; Process</button>
+    <button class="tab-item" onclick="showTab('history', this)">🗂 History</button>
+  </nav>
+
+  <!-- ===================== COMMON CONTEXT ===================== -->
+
+  <!-- ===================== UPLOAD TAB a===================== -->
+  <div class="tab-pane active" id="tab-upload">
+    <!-- ===================== COMMON CONTEXT ===================== -->
+<div class="card common-context-card" style="margin-bottom:1.75rem;">
+
+  <div class="card-heading">Common Context</div>
+
+  <div class="notice" style="margin-bottom:1rem;">
+    This context will be applied to all employees during recommendation generation.
+  </div>
+
+  <textarea
+    id="commonContext"
+    placeholder="Example: Include Python training for every role. Prioritize GenAI courses. Focus on cloud certifications."
+    style="
+      width:100%;
+      min-height:140px;
+      resize:vertical;
+      padding:1rem;
+      border:1px solid var(--border);
+      border-radius:8px;
+      background:var(--surface-raised);
+      color:var(--text-primary);
+      font-family:inherit;
+      font-size:.9rem;
+      outline:none;
+    "
+  ></textarea>
+
+</div>
+    <div class="card">
+      <div class="card-heading">Upload Employee Data</div>
+
+      <div class="notice">
+        <strong>How it works:</strong> Upload your employee Excel file (<code>.xlsx</code> or <code>.xls</code>)
+        and the agent will analyse each employee's profile and generate personalised course recommendations.
+        Download the enriched output Excel when processing is complete.
+      </div>
+
+      <div class="upload-grid">
+
+  <!-- Employee File -->
+  <div class="upload-column">
+
+    <div class="dropzone" id="dropzone"
+      onclick="document.getElementById('fileInput').click()"
+      ondragover="onDragOver(event)"
+      ondragleave="onDragLeave()"
+      ondrop="onDrop(event)">
+
+      <div class="dropzone-icon">📊</div>
+
+      <div class="dropzone-label">
+        <strong>Employee File</strong><br>
+        Click to browse or drag & drop
+      </div>
+
+    </div>
+
+    <input type="file"
+           id="fileInput"
+           accept=".xlsx,.xls"
+           onchange="onFileSelect(event)">
+
+    <div class="selected-file" id="selectedFile">
+      <span>✅</span>
+      <span id="selectedFileName"></span>
+    </div>
+
+  </div>
+
+  <!-- Training Catalog -->
+  <div class="upload-column">
+
+    <div class="dropzone"
+         id="catalogDropzone"
+         onclick="document.getElementById('catalogFileInput').click()"
+         ondragover="onCatalogDragOver(event)"
+         ondragleave="onCatalogDragLeave()"
+         ondrop="onCatalogDrop(event)">
+
+      <div class="dropzone-icon">📚</div>
+
+      <div class="dropzone-label">
+        <strong>Training Catalog</strong><br>
+        Click to browse or drag & drop
+      </div>
+
+    </div>
+
+    <input type="file"
+           id="catalogFileInput"
+           accept=".xlsx,.xls"
+           onchange="onCatalogFileSelect(event)"
+           style="display:none;">
+
+    <div class="selected-file" id="catalogSelectedFile">
+      <span>✅</span>
+      <span id="catalogSelectedFileName"></span>
+    </div>
+
+  </div>
+
+</div>
+
+      <div style="display:flex;align-items:center;gap:.875rem;flex-wrap:wrap;">
+        <button class="btn btn-green" id="processBtn" onclick="uploadFile()">▶ Generate Recommendations</button>
+      </div>
+
+      <div class="loader-row" id="loaderRow">
+        <div class="spin"></div>
+        <span>Processing employee data… this may take a moment.</span>
+      </div>
+
+      <div class="status-box" id="statusBox"></div>
+
+      <div class="download-section" id="downloadSection">
+        <div class="download-label">Your file is ready</div>
+        <a id="downloadBtn" class="btn btn-download" href="#" download="employee_learning_recommendations.xlsx">
+          📥 Download Output Excel
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== HISTORY TAB ===================== -->
+  <div class="tab-pane" id="tab-history">
+    <div class="card">
+      <div class="card-heading">Previous Runs</div>
+      <div class="history-bar">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="historySearch" placeholder="Search by file name…" oninput="filterHistory()">
+        </div>
+        <button class="btn btn-danger-ghost" onclick="confirmClearHistory()">🗑 Clear All</button>
+      </div>
+      <div id="historyContainer">
+        <div class="empty"><div class="empty-icon">⏳</div><p>Loading…</p></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  let theme = "light";
+  let allHistory = [];
+
+  /* ---- THEME ---- */
+  function toggleTheme() {
+    theme = theme === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", theme);
+    document.getElementById("themeBtn").innerHTML = theme === "light"
+      ? '<span class="icon">🌙</span> Dark'
+      : '<span class="icon">☀️</span> Light';
+  }
+
+  /* ---- TABS ---- */
+  function showTab(name, btn) {
+    document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tab-item").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + name).classList.add("active");
+    btn.classList.add("active");
+    if (name === "history") loadHistory();
+  }
+
+  /* ---- DRAG & DROP ---- */
+  function onDragOver(e) { e.preventDefault(); document.getElementById("dropzone").classList.add("drag-active"); }
+  function onDragLeave() { document.getElementById("dropzone").classList.remove("drag-active"); }
+  function onDrop(e) {
+    e.preventDefault();
+    document.getElementById("dropzone").classList.remove("drag-active");
+    const f = e.dataTransfer.files[0];
+    if (f) applyFile(f);
+  }
+  function onFileSelect(e) { const f = e.target.files[0]; if (f) applyFile(f); }
+  function applyFile(f) {
+    document.getElementById("selectedFileName").textContent = f.name + " (" + (f.size / 1024).toFixed(1) + " KB)";
+    document.getElementById("selectedFile").classList.add("show");
+    const dt = new DataTransfer(); dt.items.add(f);
+    document.getElementById("fileInput").files = dt.files;
+  }
+  function onCatalogDragOver(e){
+  e.preventDefault();
+  document.getElementById("catalogDropzone")
+          .classList.add("drag-active");
+}
+
+function onCatalogDragLeave(){
+  document.getElementById("catalogDropzone")
+          .classList.remove("drag-active");
+}
+
+function onCatalogDrop(e){
+  e.preventDefault();
+
+  document.getElementById("catalogDropzone")
+          .classList.remove("drag-active");
+
+  const f = e.dataTransfer.files[0];
+
+  if(f) applyCatalogFile(f);
+}
+
+function onCatalogFileSelect(e){
+  const f = e.target.files[0];
+
+  if(f) applyCatalogFile(f);
+}
+
+function applyCatalogFile(f){
+
+  document.getElementById("catalogSelectedFileName").textContent =
+      f.name + " (" + (f.size/1024).toFixed(1) + " KB)";
+
+  document.getElementById("catalogSelectedFile")
+          .classList.add("show");
+
+  const dt = new DataTransfer();
+  dt.items.add(f);
+
+  document.getElementById("catalogFileInput").files =
+      dt.files;
+}
+
+  /* ---- UPLOAD & PROCESS ---- */
+  async function uploadFile() {
+    const input = document.getElementById("fileInput");
+    if (!input.files.length) { alert("Please select an Excel file first."); return; }
+
+    const btn       = document.getElementById("processBtn");
+    const loader    = document.getElementById("loaderRow");
+    const statusBox = document.getElementById("statusBox");
+    const dlSection = document.getElementById("downloadSection");
+    const dlBtn     = document.getElementById("downloadBtn");
+
+    btn.disabled = true;
+    loader.classList.add("show");
+    statusBox.className = "status-box";
+    dlSection.className = "download-section";
+
+    if (dlBtn.href && dlBtn.href.startsWith("blob:")) URL.revokeObjectURL(dlBtn.href);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", input.files[0]);
+
+const catalogInput =
+  document.getElementById("catalogFileInput");
+
+if (!catalogInput.files.length) {
+  alert("Please upload training catalog file.");
+  return;
+}
+
+formData.append(
+  "training_catalog",
+  catalogInput.files[0]
+);
+
+      const commonContext =
+        document.getElementById("commonContext").value.trim();
+
+      console.log("COMMON CONTEXT:", commonContext);
+
+      formData.append("common_context", commonContext);
+
+      const response = await fetch("/upload", {
+        method: "POST",
+        body: formData
+      });
+      if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(errText || "Server returned an error");
+      }
+
+      const blob   = await response.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      dlBtn.href     = blobUrl;
+      dlBtn.download = "employee_learning_recommendations.xlsx";
+
+      statusBox.textContent = "✅ Completed successfully — recommendations generated.";
+      statusBox.classList.add("show", "success");
+      dlSection.classList.add("show");
+
+    } catch (err) {
+      console.error(err);
+      statusBox.textContent = "❌ Processing failed: " + err.message;
+      statusBox.classList.add("show", "error");
+    } finally {
+      btn.disabled = false;
+      loader.classList.remove("show");
+    }
+  }
+
+  /* ---- HISTORY ---- */
+  async function loadHistory() {
+    const c = document.getElementById("historyContainer");
+    c.innerHTML = '<div class="empty"><div class="spin" style="margin:0 auto 1rem;"></div><p>Loading history…</p></div>';
+    try {
+      const res  = await fetch("/history");
+      const data = await res.json();
+      allHistory = data.history || [];
+      renderHistoryTable(allHistory);
+    } catch {
+      c.innerHTML = '<div class="empty"><div class="empty-icon">⚠️</div><p>Failed to load. Is the server running?</p></div>';
+    }
+  }
+
+  function renderHistoryTable(rows) {
+    const c = document.getElementById("historyContainer");
+    if (!rows.length) {
+      c.innerHTML = '<div class="empty"><div class="empty-icon">📂</div><p>No history yet. Process some files first.</p></div>';
+      return;
+    }
+
+    const tbody = rows.map(item => {
+      const statusBadge = item.status === "success"
+        ? '<span class="badge badge-ok">✓ Success</span>'
+        : '<span class="badge badge-err">✗ Failed</span>';
+
+      const redownloadBtn = item.status === "success"
+        ? `<a class="view-btn" href="/download/${encodeURIComponent(item.output_filename)}" download="employee_learning_recommendations.xlsx">📥 Re-download</a>`
+        : '<span style="color:var(--text-muted);font-size:.75rem;">—</span>';
+
+      return `<tr>
+        <td style="color:var(--text-muted);white-space:nowrap;">${fmtDate(item.processed_at)}</td>
+        <td><strong>${esc(item.file_name)}</strong></td>
+        <td style="text-align:center;">${item.total_employees > 0 ? item.total_employees : '—'}</td>
+        <td>${statusBadge}</td>
+        <td>${redownloadBtn}</td>
+      </tr>`;
+    }).join("");
+
+    c.innerHTML = `
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date &amp; Time</th>
+              <th>Uploaded File</th>
+              <th style="text-align:center;">Employees</th>
+              <th>Status</th>
+              <th>Output</th>
+            </tr>
+          </thead>
+          <tbody>${tbody}</tbody>
+        </table>
+      </div>`;
+  }
+
+  function filterHistory() {
+    const q = document.getElementById("historySearch").value.toLowerCase();
+    renderHistoryTable(allHistory.filter(r => (r.file_name || "").toLowerCase().includes(q)));
+  }
+
+  async function confirmClearHistory() {
+    if (!confirm("Clear all history? This cannot be undone.")) return;
+    try {
+      await fetch("/history/clear", { method: "DELETE" });
+      allHistory = [];
+      renderHistoryTable([]);
+    } catch {
+      alert("Failed to clear history.");
+    }
+  }
+
+  /* ---- UTILS ---- */
+  function esc(s) {
+    if (!s) return "";
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function fmtDate(s) {
+    if (!s) return "—";
+    const d = new Date(s);
+    if (isNaN(d)) return s;
+    return d.toLocaleDateString("en-GB", { day:"2-digit", month:"short", year:"numeric" })
+      + " " + d.toLocaleTimeString("en-GB", { hour:"2-digit", minute:"2-digit" });
+  }
+</script>
+</body>
+</html>
